@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Contábil</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #38bdf8;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 6px;
+    border: none;
+    width: calc(100% - 22px);
+}
+
+button {
+    padding: 10px;
+    background: #38bdf8;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #0ea5e9;
+}
+
+.mensagem {
+    margin-top: 10px;
+}
+
+.erro {
+    color: #ef4444;
+}
+
+.sucesso {
+    color: #22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📊 Sistema Contábil</h1>
+
+<div class="card">
+    <h2>📁 Cadastro de Contas</h2>
+    <input type="text" id="nomeConta" placeholder="Ex: Caixa, Banco, Receita...">
+    <button onclick="cadastrarConta()">Cadastrar Conta</button>
+    <div id="msgConta" class="mensagem"></div>
+</div>
+
+<div class="card">
+    <h2>💸 Lançamento</h2>
+    <input type="number" id="debito" placeholder="Conta Débito (ID)">
+    <input type="number" id="credito" placeholder="Conta Crédito (ID)">
+    <input type="number" id="valor" placeholder="Valor (R$)">
+    <button onclick="lancar()">Registrar Lançamento</button>
+    <div id="msgLancamento" class="mensagem"></div>
+</div>
+
+<div class="card">
+    <h2>📋 Contas</h2>
+    <button onclick="listarContas()">Atualizar Lista</button>
+    <div id="listaContas"></div>
+</div>
+
+<div class="card">
+    <h2>📊 Saldos</h2>
+    <button onclick="verSaldos()">Atualizar Saldos</button>
+    <div id="saldos"></div>
+</div>
+
+</div>
+
+<script>
+let contas = [];
+let saldos = [];
+
+// cadastrar conta
+function cadastrarConta() {
+    let nome = document.getElementById("nomeConta").value.trim();
+    let msg = document.getElementById("msgConta");
+
+    if (nome === "") {
+        msg.innerHTML = "<span class='erro'>Digite um nome válido.</span>";
+        return;
+    }
+
+    contas.push(nome);
+    saldos.push(0);
+
+    msg.innerHTML = "<span class='sucesso'>Conta '" + nome + "' cadastrada!</span>";
+    document.getElementById("nomeConta").value = "";
+}
+
+// listar contas
+function listarContas() {
+    let html = "";
+
+    if (contas.length === 0) {
+        html = "Nenhuma conta cadastrada.";
+    } else {
+        contas.forEach((conta, i) => {
+            html += "<b>" + (i + 1) + "</b> - " + conta + "<br>";
+        });
+    }
+
+    document.getElementById("listaContas").innerHTML = html;
+}
+
+// lançamento
+function lancar() {
+    let d = parseInt(document.getElementById("debito").value) - 1;
+    let c = parseInt(document.getElementById("credito").value) - 1;
+    let v = parseFloat(document.getElementById("valor").value);
+    let msg = document.getElementById("msgLancamento");
+
+    if (isNaN(d) || isNaN(c) || isNaN(v) || v <= 0) {
+        msg.innerHTML = "<span class='erro'>Preencha corretamente.</span>";
+        return;
+    }
+
+    if (!contas[d] || !contas[c]) {
+        msg.innerHTML = "<span class='erro'>Conta inválida.</span>";
+        return;
+    }
+
+    // regra contábil
+    saldos[d] += v;
+    saldos[c] -= v;
+
+    msg.innerHTML = "<span class='sucesso'>Lançamento feito: " 
+        + contas[d] + " recebeu R$ " + v.toFixed(2) + " de " + contas[c] + "</span>";
+}
+
+// saldos
+function verSaldos() {
+    let html = "";
+
+    if (contas.length === 0) {
+        html = "Nenhuma conta cadastrada.";
+    } else {
+        contas.forEach((conta, i) => {
+            let cor = saldos[i] >= 0 ? "#22c55e" : "#ef4444";
+            html += conta + ": <span style='color:" + cor + "'>R$ " 
+                + saldos[i].toFixed(2) + "</span><br>";
+        });
+    }
+
+    document.getElementById("saldos").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
